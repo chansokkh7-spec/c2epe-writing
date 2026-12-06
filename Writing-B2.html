@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Writing Skills B2 - C2-EPE Digital School</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:#0B1F4B;color:#fff}
+.wrap{max-width:1100px;margin:0 auto;padding:14px;display:flex;gap:14px;flex-wrap:wrap}
+header{width:100%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+h1{margin:0;font-size:1.25rem;color:#FFC93C}.sub{color:#B9C8F0;font-size:.85rem}
+.player{flex:1 1 560px;min-width:0}
+video{width:100%;background:#000;border-radius:12px;aspect-ratio:16/9}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+button,select{background:#14306E;color:#fff;border:1.5px solid #3A538F;border-radius:10px;padding:10px 14px;font-size:.95rem;cursor:pointer;min-height:44px}
+button:hover{border-color:#FFC93C}
+.now{font-weight:700;margin-top:10px;font-size:1.05rem}
+.list{flex:0 1 320px;max-height:78vh;overflow:auto;background:#14306E;border-radius:12px;padding:6px}
+.item{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-radius:8px;padding:10px;color:#fff;min-height:44px}
+.item:hover{background:#1B3F8C}.item.on{background:#FFC93C;color:#0B1F4B;font-weight:700}
+.item.done .num{background:#2e9e5b;color:#fff}.num{flex:0 0 30px;height:30px;border-radius:50%;background:#0B1F4B;display:flex;align-items:center;justify-content:center;font-size:.85rem}
+.item.on .num{background:#0B1F4B;color:#FFC93C}
+@media(max-width:700px){.list{flex:1 1 100%;max-height:none}}
+</style></head><body>
+<div class="wrap">
+<header><div><h1>Writing Skills · B2</h1><div class="sub">C2-EPE Digital School · 25 video lessons with subtitles</div></div><div class="sub" id="prog"></div></header>
+<div class="player">
+<video id="v" controls playsinline crossorigin="anonymous" preload="metadata"><track id="tr" kind="subtitles" srclang="en" label="English" default></video>
+<div class="now" id="now"></div>
+<div class="bar">
+<button id="prev" type="button">&#9664; Previous</button><button id="next" type="button">Next &#9654;</button>
+<label class="sub" for="sp">Speed</label><select id="sp"><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option></select>
+<button id="cc" type="button" aria-pressed="true">Subtitles: On</button>
+</div></div>
+<div class="list" id="list"></div>
+</div>
+<script>
+var BASE='https://chansokkh7-spec.github.io/c2epe-writing/';
+var U=[{"n": 1, "f": "OC-WB2-Unit01-Formal-Letters", "t": "Formal Letters"}, {"n": 2, "f": "OC-WB2-Unit02-Essay-Structure-Basics", "t": "Essay Structure Basics"}, {"n": 3, "f": "OC-WB2-Unit03-Writing-a-Report", "t": "Writing a Report"}, {"n": 4, "f": "OC-WB2-Unit04-Argumentative-Writing", "t": "Argumentative Writing"}, {"n": 5, "f": "OC-WB2-Unit05-Writing-a-Proposal", "t": "Writing a Proposal"}, {"n": 6, "f": "OC-WB2-Unit06-Compare-and-Contrast-Essays", "t": "Compare and Contrast Essays"}, {"n": 7, "f": "OC-WB2-Unit07-Writing-a-Discursive-Essay", "t": "Writing a Discursive Essay"}, {"n": 8, "f": "OC-WB2-Unit08-Writing-a-Formal-Report", "t": "Writing a Formal Report"}, {"n": 9, "f": "OC-WB2-Unit09-Writing-a-Cover-Letter", "t": "Writing a Cover Letter"}, {"n": 10, "f": "OC-WB2-Unit10-Writing-a-Persuasive-Essay", "t": "Writing a Persuasive Essay"}, {"n": 11, "f": "OC-WB2-Unit11-Literature-Review-Summary", "t": "Literature Review Summary"}, {"n": 12, "f": "OC-WB2-Unit12-Writing-an-Opinion-Essay", "t": "Writing an Opinion Essay"}, {"n": 13, "f": "OC-WB2-Unit13-Writing-a-Case-Study", "t": "Writing a Case Study"}, {"n": 14, "f": "OC-WB2-Unit14-Writing-a-Business-Email", "t": "Writing a Business Email"}, {"n": 15, "f": "OC-WB2-Unit15-Writing-a-Speech", "t": "Writing a Speech"}, {"n": 16, "f": "OC-WB2-Unit16-Writing-an-Editorial", "t": "Writing an Editorial"}, {"n": 17, "f": "OC-WB2-Unit17-Writing-a-Reflective-Essay", "t": "Writing a Reflective Essay"}, {"n": 18, "f": "OC-WB2-Unit18-Writing-a-Formal-Complaint", "t": "Writing a Formal Complaint"}, {"n": 19, "f": "OC-WB2-Unit19-Writing-a-Press-Release", "t": "Writing a Press Release"}, {"n": 20, "f": "OC-WB2-Unit20-A-Proposal-for-Your-School", "t": "A Proposal for Your School"}, {"n": 21, "f": "OC-WB2-Unit21-Writing-a-Feature-Article", "t": "Writing a Feature Article"}, {"n": 22, "f": "OC-WB2-Unit22-A-Letter-to-the-Editor", "t": "A Letter to the Editor"}, {"n": 23, "f": "OC-WB2-Unit23-A-Short-Story-with-a-Twist", "t": "A Short Story with a Twist"}, {"n": 24, "f": "OC-WB2-Unit24-Writing-for-an-Organisation-Online", "t": "Writing for an Organisation Online"}, {"n": 25, "f": "OC-WB2-Unit25-Review-My-B2-Writing", "t": "Review My B2 Writing"}];
+var v=document.getElementById('v'),tr=document.getElementById('tr'),cur=0,done={};
+try{done=JSON.parse(localStorage.getItem('wb2done')||'{}')}catch(e){}
+function save(){try{localStorage.setItem('wb2done',JSON.stringify(done))}catch(e){}}
+function build(){var l=document.getElementById('list');l.innerHTML='';U.forEach(function(u,i){var b=document.createElement('button');b.type='button';b.className='item'+(i===cur?' on':'')+(done[u.n]?' done':'');b.innerHTML='<span class="num">'+u.n+'</span><span>'+u.t+'</span>';b.onclick=function(){go(i,true)};l.appendChild(b)});document.getElementById('prog').textContent=Object.keys(done).length+' / '+U.length+' completed'}
+function go(i,play){cur=Math.max(0,Math.min(U.length-1,i));var u=U[cur];v.src=BASE+u.f+'.mp4';tr.src=BASE+u.f+'.vtt';v.playbackRate=parseFloat(document.getElementById('sp').value);v.load();if(play){v.play().catch(function(){})}document.getElementById('now').textContent='Unit '+u.n+': '+u.t;showCC();build()}
+function showCC(){var on=document.getElementById('cc').getAttribute('aria-pressed')==='true';setTimeout(function(){if(v.textTracks[0])v.textTracks[0].mode=on?'showing':'hidden'},300)}
+document.getElementById('cc').onclick=function(){var b=this,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.textContent='Subtitles: '+(on?'On':'Off');showCC()};
+document.getElementById('prev').onclick=function(){go(cur-1,true)};document.getElementById('next').onclick=function(){go(cur+1,true)};
+document.getElementById('sp').onchange=function(){v.playbackRate=parseFloat(this.value)};
+v.addEventListener('ended',function(){done[U[cur].n]=1;save();build();if(cur<U.length-1)go(cur+1,true)});
+v.addEventListener('loadedmetadata',function(){v.playbackRate=parseFloat(document.getElementById('sp').value);showCC()});
+go(0,false);
+</script></body></html>
